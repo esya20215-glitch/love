@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>나의 사랑하는 사람에게</title>
+    <style>
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #FFF0F5; color: #4A4A4A;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; position: relative; overflow-x: hidden;
+        }
+        
+        .bg-text {
+            position: fixed; font-size: 24px; font-weight: bold;
+            color: rgba(255, 107, 129, 0.15); z-index: -1; user-select: none; white-space: nowrap;
+        }
+        .bg-text-1 { top: 15%; left: 5%; transform: rotate(-15deg); }
+        .bg-text-2 { bottom: 20%; right: 5%; transform: rotate(15deg); }
+
+        .rose-heart-container { width: 140px; height: 140px; margin: 0 auto 15px auto; position: relative; }
+        .rose-heart-svg { width: 100%; height: 100%; filter: drop-shadow(0px 4px 6px rgba(255, 107, 129, 0.3)); }
+
+        .container {
+            text-align: center; background: white; padding: 30px; border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05); max-width: 450px; width: 90%; position: relative; z-index: 2;
+        }
+        .screen { display: none; }
+        .active { display: block; }
+        
+        h1 { font-size: 24px; margin-bottom: 20px; color: #FF6B81; }
+        p { font-size: 16px; line-height: 1.6; }
+
+        .btn-container { margin-top: 30px; position: relative; height: 60px; }
+        button {
+            padding: 12px 25px; font-size: 18px; border: none; border-radius: 25px;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .btn-yes { background-color: #FF6B81; color: white; }
+        .btn-no { background-color: #DDD; color: #666; position: absolute; }
+        .btn-next { background-color: #FF6B81; color: white; margin-top: 20px; }
+
+        .couple-photo {
+            width: 100%; max-height: 250px; object-fit: cover;
+            border-radius: 15px; margin-bottom: 15px; border: 3px solid #FFF0F5;
+        }
+        
+        .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+        .gallery-item { text-align: center; }
+        .gallery-photo {
+            width: 100%; height: 100px; object-fit: cover; border-radius: 10px; cursor: pointer; transition: transform 0.2s;
+        }
+        .gallery-photo:hover { transform: scale(1.05); }
+        .modal {
+            display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.8);
+        }
+        .modal-content { margin: 25% auto; background: white; padding: 20px; border-radius: 15px; width: 80%; max-width: 300px; text-align: center; }
+        .close { color: #aaa; float: right; font-size: 24px; font-weight: bold; cursor: pointer; }
+        .reason-text { font-size: 16px; color: #FF6B81; font-weight: bold; margin-top: 10px; line-height: 1.4; }
+        
+        .heart { color: #FF6B81; font-size: 30px; margin-top: 10px; }
+
+        .letter-text { text-align: left; margin: 20px 0; min-height: 180px; }
+        .letter-line { font-size: 15px; color: #555; margin-bottom: 12px; opacity: 0; transition: opacity 1s ease; font-weight: 500; }
+        .letter-line.show { opacity: 1; }
+
+        .couple-video { width: 100%; border-radius: 15px; margin-top: 15px; box-shadow: 0 5px 10px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body>
+
+    <div class="bg-text bg-text-1">사랑해 ❤️</div>
+    <div class="bg-text bg-text-2">뽀뽀 💋</div>
+
+    <!-- Фоновая музыка -->
+    <audio id="bg-music" src="music.mp3" preload="auto" loop></audio>
+
+    <div class="container">
+        <!-- SCREEN 0: Стартовый экран с кнопкой "Моя любовь" -->
+        <div id="screen0" class="screen active">
+            <div class="rose-heart-container">
+                <svg class="rose-heart-svg" viewBox="0 0 32 29.6">
+                    <path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z" fill="#FF4d6d"/>
+                </svg>
+            </div>
+            <h1>내 사랑 ❤️</h1>
+            <br>
+            <button class="btn-yes" onclick="startSite()">확인</button>
+        </div>
+
+        <!-- SCREEN 1: Любишь меня? -->
+        <div id="screen1" class="screen">
+            <img src="photo1.jpg" alt="Photo 1" class="couple-photo" onerror="this.src='https://placehold.co'">
+            <h1>나 많이 사랑해? ❤️</h1>
+            <div class="btn-container">
+                <button class="btn-yes" onclick="nextScreen(2)">응!</button>
+                <button class="btn-no" id="noBtn" onmouseover="moveNoButton()" onclick="moveNoButton()">아니</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 2: Я так и знала -->
+        <div id="screen2" class="screen">
+            <img src="photo2.jpg" alt="Photo 2" class="couple-photo" onerror="this.src='https://placehold.co'">
+            <h1>그럴 줄 알았어! 🥰</h1>
+            <p>내가 너를 사랑하는 이유들을 보여줄게.</p>
+            <button class="btn-next" onclick="nextScreen(3)">보기</button>
+        </div>
+
+        <!-- SCREEN 3: Галерея причин -->
+        <div id="screen3" class="screen">
+            <h1>너를 사랑하는 이유 ✨</h1>
+            <div class="gallery">
+                <div class="gallery-item"><img src="photo3.jpg" class="gallery-photo" onclick="openModal('네가 웃을 때 내 세상도 밝아져')"></div>
+                <div class="gallery-item"><img src="photo4.jpg" class="gallery-photo" onclick="openModal('내 편이 되어줘서 고마워')"></div>
+                <div class="gallery-item"><img src="photo5.jpg" class="gallery-photo" onclick="openModal('세상에서 제일 다정한 사람')"></div>
+                <div class="gallery-item"><img src="photo6.jpg" class="gallery-photo" onclick="openModal('너랑 있으면 시간이 너무 빨리 가')"></div>
+                <div class="gallery-item"><img src="photo7.jpg" class="gallery-photo" onclick="openModal('너의 목소리는 나를 안심시켜')"></div>
+                <div class="gallery-item"><img src="photo8.jpg" class="gallery-photo" onclick="openModal('내 인생 최고의 선물')"></div>
+                <div class="gallery-item"><img src="photo9.jpg" class="gallery-photo" onclick="openModal('매일매일 보고 싶어')"></div>
+                <div class="gallery-item"><img src="photo10.jpg" class="gallery-photo" onclick="openModal('그냥 너라서 좋아')"></div>
+            </div>
+            <button class="btn-next" onclick="goToLetterScreen()">다음 ✨</button>
+        </div>
+
+        <!-- SCREEN 3.5: Извинения и видео -->
+        <div id="screenLetter" class="screen">
+            <h1>나의 진심 💌</h1>
+            <div class="letter-text">
+                <div class="letter-line" id="line1">내가 실수를 해서 정말 미안해. 내 마음이 너무 무거워.</div>
+                <div class="letter-line" id="line2">너에게 상처를 준 것 같아서 정말 후회되고 부끄러워.</div>
+                <div class="letter-line" id="line3">네가 나에게 얼마나 소중하고 큰 존재인지 다시 한번 깨달았어.</div>
+                <div class="letter-line" id="line4">내 진심이 너에게 꼭 닿기를 바래. 정말 미안해.</div>
+                <div class="letter-line" id="line5">우리 다시 만날 날을 정말 간절하게 기다리고 있어.</div>
+            </div>
+            <video id="coupleVideo" class="couple-video" controls playsinline>
+                <source src="video.mp4" type="video/mp4">
+            </video>
+            <button class="btn-next" onclick="nextScreen('Calendar')">다음 🗓️</button>
+        </div>
+
+        <!-- SCREEN 3.8: Календарь (photo11.jpg) -->
+        <div id="screenCalendar" class="screen">
+            <h1>우리만의 소중한 날 🗓️</h1>
+            <img src="photo11.jpg" alt="Calendar Photo" class="couple-photo" style="max-height: 300px;" onerror="this.src='https://placehold.co1+(Calendar)'">
+            <p>언제나 기억할게 고마워 ❤️</p>
+            <button class="btn-next" onclick="nextScreen(4)">마지막 선물 🎫</button>
+        </div>
+
+        <!-- SCREEN 4: Купон -->
+        <div id="screen4" class="screen">
+            <img src="photo1.jpg" alt="Photo Final" class="couple-photo" style="max-height: 200px;" onerror="this.src='https://placehold.co'">
+            <h1>사랑해 보너스 쿠폰 🎫</h1>
+            <p><b>"맛있는 저녁 식사권"</b></p>
+            <p>언제든 사용 가능해! 내가 맛있는 거 사줄게.</p>
+            <div class="heart">💖 내 마음을 받아줘 💖</div>
+        </div>
+    </div>
+
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <p id="modalText" class="reason-text"></p>
+        </div>
+    </div>
+
+    <script>
+        function startSite() {
+            nextScreen(1);
+            const audio = document.getElementById('bg-music');
+            audio.play().catch(function(e) { console.log(e); });
+        }
+
+        function nextScreen(screenNum) {
+            const video = document.getElementById('coupleVideo');
+            if(video) { video.pause(); }
+
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById('screen' + screenNum).classList.add('active');
+        }
+
+        function goToLetterScreen() {
+            nextScreen('Letter');
+            const lines = ['line1', 'line2', 'line3', 'line4', 'line5'];
+            lines.forEach((id, index) => {
+                setTimeout(() => {
+                    const el = document.getElementById(id);
+                    if(el) el.classList.add('show');
+                }, index * 2500);
+            });
+        }
+
+        function moveNoButton() {
+            const btn = document.getElementById('noBtn');
+            const container = document.querySelector('.btn-container');
+            const maxX = container.clientWidth - btn.clientWidth;
+            const maxY = container.clientHeight - btn.clientHeight;
+            btn.style.left = (Math.floor(Math.random() * (maxX + 40)) - 20) + 'px';
+            btn.style.top = (Math.floor(Math.random() * 60) - 30) + 'px';        }
+
+        function openModal(text) {
+            document.getElementById("modalText").textContent = text;
+            document.getElementById("myModal").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("myModal").style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById("myModal");
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+    </script>
+
+</body>
+</html>
